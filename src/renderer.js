@@ -12,8 +12,8 @@ const timerDisplay = document.getElementById('timer');
 const statusDisplay = document.getElementById('status');
 const startBtn = document.getElementById('startBtn');
 const resetBtn = document.getElementById('resetBtn');
-const tomatoElement = document.getElementById('tomato');
-const tomatoIcons = document.getElementById('tomatoIcons');
+const timerCircle = document.getElementById('timerCircle');
+const pomodoroCountDisplay = document.getElementById('pomodoroCount');
 
 const workTimeInput = document.getElementById('workTime');
 const shortBreakInput = document.getElementById('shortBreak');
@@ -28,26 +28,26 @@ function formatTime(seconds) {
 function updateDisplay() {
   timerDisplay.textContent = formatTime(timeLeft);
 
+  timerCircle.className = 'timer-circle';
   statusDisplay.className = 'status';
+
   if (currentState === WORK) {
     statusDisplay.textContent = '工作时间';
     statusDisplay.classList.add('work');
+    if (isRunning) timerCircle.classList.add('running');
   } else if (currentState === SHORT_BREAK) {
     statusDisplay.textContent = '短休息';
     statusDisplay.classList.add('short-break');
+    timerCircle.classList.add('short-break');
   } else {
     statusDisplay.textContent = '长休息';
     statusDisplay.classList.add('long-break');
+    timerCircle.classList.add('long-break');
   }
 }
 
-function updateTomatoIcons() {
-  tomatoIcons.innerHTML = '';
-  for (let i = 0; i < pomodoroCount; i++) {
-    const miniTomato = document.createElement('div');
-    miniTomato.className = 'tomato-mini';
-    tomatoIcons.appendChild(miniTomato);
-  }
+function updatePomodoroCount() {
+  pomodoroCountDisplay.textContent = pomodoroCount;
 }
 
 function saveSettings() {
@@ -77,7 +77,7 @@ function getTimeForState(state) {
 function switchToNextState() {
   if (currentState === WORK) {
     pomodoroCount++;
-    updateTomatoIcons();
+    updatePomodoroCount();
 
     if (pomodoroCount % 4 === 0) {
       currentState = LONG_BREAK;
@@ -111,7 +111,6 @@ function startTimer() {
 
   isRunning = true;
   startBtn.textContent = '暂停';
-  tomatoElement.classList.add('running');
 
   timerInterval = setInterval(() => {
     timeLeft--;
@@ -121,7 +120,6 @@ function startTimer() {
       clearInterval(timerInterval);
       isRunning = false;
       startBtn.textContent = '开始';
-      tomatoElement.classList.remove('running');
       switchToNextState();
     }
   }, 1000);
@@ -130,14 +128,12 @@ function startTimer() {
 function pauseTimer() {
   isRunning = false;
   startBtn.textContent = '继续';
-  tomatoElement.classList.remove('running');
   clearInterval(timerInterval);
 }
 
 function resetTimer() {
   isRunning = false;
   startBtn.textContent = '开始';
-  tomatoElement.classList.remove('running');
   clearInterval(timerInterval);
   timeLeft = getTimeForState(currentState);
   updateDisplay();
@@ -173,4 +169,4 @@ longBreakInput.addEventListener('change', () => {
 loadSettings();
 timeLeft = getTimeForState(WORK);
 updateDisplay();
-updateTomatoIcons();
+updatePomodoroCount();
